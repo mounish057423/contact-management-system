@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Management System - API Testing Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .test-section {
+            margin-bottom: 25px;
+        }
+
+        .test-title {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 5px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button.danger {
+            background: #e74c3c;
+        }
+
+        button.danger:hover {
+            background: #c0392b;
+        }
+
+        button.secondary {
+            background: #95a5a6;
+        }
+
+        button.secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .output {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+
+        .output.success {
+            border-left-color: #27ae60;
+            background: #f0fdf4;
+            color: #27ae60;
+        }
+
+        .output.error {
+            border-left-color: #e74c3c;
+            background: #fdf7f7;
+            color: #c0392b;
+        }
+
+        .output.info {
+            border-left-color: #3498db;
+            background: #f0f7ff;
+            color: #3498db;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .result-card h3 {
+            font-size: 24px;
+            margin: 10px 0;
+        }
+
+        .result-card.passed {
+            border-color: #27ae60;
+            background: #f0fdf4;
+        }
+
+        .result-card.passed h3 {
+            color: #27ae60;
+        }
+
+        .result-card.failed {
+            border-color: #e74c3c;
+            background: #fdf7f7;
+        }
+
+        .result-card.failed h3 {
+            color: #e74c3c;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 5px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        label {
+            display: block;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .footer {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧪 Contact Management System - API Testing Tool</h1>
+            <p class="subtitle">Test all CRUD operations (Create, Read, Update, Delete) and verify the system is working correctly</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Test Controls Panel -->
+            <div class="panel">
+                <h2>📝 Manual Tests</h2>
+
+                <!-- Create Contact -->
+                <div class="test-section">
+                    <div class="test-title">✅ Create Contact</div>
+                    <button onclick="testCreateContact()">Create Test Contact</button>
+                    <div id="createOutput"></div>
+                </div>
+
+                <!-- Get All Contacts -->
+                <div class="test-section">
+                    <div class="test-title">📋 Get All Contacts</div>
+                    <button onclick="testGetAll()">Get All Contacts</button>
+                    <div id="getAllOutput"></div>
+                </div>
+
+                <!-- Search Contacts -->
+                <div class="test-section">
+                    <div class="test-title">🔍 Search Contacts</div>
+                    <input type="text" id="searchInput" placeholder="Enter search term...">
+                    <button onclick="testSearch()">Search</button>
+                    <div id="searchOutput"></div>
+                </div>
+
+                <!-- Get by ID -->
+                <div class="test-section">
+                    <div class="test-title">🔎 Get Contact by ID</div>
+                    <input type="text" id="getIdInput" placeholder="Enter contact ID...">
+                    <button onclick="testGetById()">Get Contact</button>
+                    <div id="getByIdOutput"></div>
+                </div>
+            </div>
+
+            <!-- Update & Delete Panel -->
+            <div class="panel">
+                <h2>⭐ Update & Delete Tests (CRITICAL)</h2>
+
+                <!-- Update Contact -->
+                <div class="test-section">
+                    <div class="test-title">🔧 Update Contact</div>
+                    <input type="text" id="updateIdInput" placeholder="Contact ID to update">
+                    <input type="text" id="updateNameInput" placeholder="New name">
+                    <input type="text" id="updateEmailInput" placeholder="New email">
+                    <input type="text" id="updatePhoneInput" placeholder="New phone">
+                    <button onclick="testUpdate()">Update Contact</button>
+                    <button onclick="testUpdateName()" class="secondary">Update Name Only</button>
+                    <button onclick="testUpdateEmail()" class="secondary">Update Email Only</button>
+                    <div id="updateOutput"></div>
+                </div>
+
+                <!-- Delete Contact -->
+                <div class="test-section">
+                    <div class="test-title">🗑️ Delete Contact</div>
+                    <input type="text" id="deleteIdInput" placeholder="Enter contact ID to delete...">
+                    <button onclick="testDelete()" class="danger">Delete Contact</button>
+                    <div id="deleteOutput"></div>
+                </div>
+
+                <!-- Run All Tests -->
+                <div class="test-section">
+                    <div class="test-title">🚀 Run Full Test Suite</div>
+                    <button onclick="runFullTestSuite()">Run All Tests</button>
+                    <div id="fullTestOutput"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Summary -->
+        <div class="panel">
+            <h2>📊 Test Results Summary</h2>
+            <div class="results-grid">
+                <div class="result-card">
+                    <div>Tests Passed</div>
+                    <h3 id="passedCount">0</h3>
+                </div>
+                <div class="result-card">
+                    <div>Tests Failed</div>
+                    <h3 id="failedCount">0</h3>
+                </div>
+                <div class="result-card">
+                    <div>Total Tests</div>
+                    <h3 id="totalCount">0</h3>
+                </div>
+            </div>
+            <div id="summaryOutput" style="margin-top: 20px;"></div>
+        </div>
+
+        <footer class="footer">
+            <p>💡 Tip: Make sure backend server is running on http://localhost:5000 before testing</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let testResults = { passed: 0, failed: 0, tests: [] };
+        let lastCreatedContactId = null;
+
+        // Utility function to make API calls
+        async function apiCall(method, endpoint, data = null) {
+            try {
+                const options = {
+                    method,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                if (data) options.body = JSON.stringify(data);
+
+                const response = await fetch(`${API_URL}${endpoint}`, options);
+                const jsonData = await response.json();
+                return {
+                    status: response.status,
+                    data: jsonData,
+                    success: response.ok
+                };
+            } catch (error) {
+                return {
+                    status: 0,
+                    error: error.message,
+                    success: false
+                };
+            }
+        }
+
+        // Display helper
+        function displayOutput(elementId, data, isSuccess) {
+            const element = document.getElementById(elementId);
+            const className = isSuccess ? 'success' : 'error';
+            element.className = `output ${className}`;
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+
+        // TEST 1: Create Contact
+        async function testCreateContact() {
+            const result = await apiCall('POST', '/contacts', {
+                name: `Test User ${Date.now()}`,
+                email: `test-${Date.now()}@example.com`,
+                phone: '5551234567',
+                company: 'Test Company',
+                tags: ['test'],
+                notes: 'Auto-created test contact'
+            });
+
+            if (result.success && result.data.data._id) {
+                lastCreatedContactId = result.data.data._id;
+                document.getElementById('updateIdInput').value = lastCreatedContactId;
+                document.getElementById('deleteIdInput').value = lastCreatedContactId;
+            }
+
+            displayOutput('createOutput', result, result.success);
+        }
+
+        // TEST 2: Get All Contacts
+        async function testGetAll() {
+            const result = await apiCall('GET', '/contacts');
+            displayOutput('getAllOutput', {
+                status: result.status,
+                totalContacts: result.data.data?.length || 0,
+                pagination: result.data.pagination,
+                success: result.success
+            }, result.success);
+        }
+
+        // TEST 3: Search
+        async function testSearch() {
+            const searchTerm = document.getElementById('searchInput').value;
+            const result = await apiCall('GET', `/contacts?search=${encodeURIComponent(searchTerm)}`);
+            displayOutput('searchOutput', {
+                searchTerm,
+                resultsFound: result.data.data?.length || 0,
+                results: result.data.data?.slice(0, 3),
+                success: result.success
+            }, result.success);
+        }
+
+        // TEST 4: Get by ID
+        async function testGetById() {
+            const id = document.getElementById('getIdInput').value;
+            if (!id) {
+                alert('Please enter a contact ID');
+                return;
+            }
+            const result = await apiCall('GET', `/contacts/${id}`);
+            displayOutput('getByIdOutput', result.data, result.success);
+        }
+
+        // TEST 5: Update All Fields
+        async function testUpdate() {
+            const id = document.getElementById('updateIdInput').value;
+            if (!id) {
+                alert('Please enter a contact ID');
+                return;
+            }
+
+            const result = await apiCall('PUT', `/contacts/${id}`, {
+                name: document.getElementById('updateNameInput').value || 'Updated Name',
+                email: document.getElementById('updateEmailInput').value || undefined,
+                phone: document.getElementById('updatePhoneInput').value || undefined
+            });
+
+            displayOutput('updateOutput', result.data, result.success);
+        }
+
+        // TEST 5b: Update Name Only
+        async function testUpdateName() {
+            const id = document.getElementById('updateIdInput').value;
+            if (!id) {
+                alert('Please enter a contact ID');
+                return;
+            }
+
+            const result = await apiCall('PUT', `/contacts/${id}`, {
+                name: `Updated ${Date.now()}`
+            });
+
+            displayOutput('updateOutput', result.data, result.success);
+        }
+
+        // TEST 5c: Update Email Only
+        async function testUpdateEmail() {
+            const id = document.getElementById('updateIdInput').value;
+            if (!id) {
+                alert('Please enter a contact ID');
+                return;
+            }
+
+            const result = await apiCall('PUT', `/contacts/${id}`, {
+                email: `updated-${Date.now()}@example.com`
+            });
+
+            displayOutput('updateOutput', result.data, result.success);
+        }
+
+        // TEST 6: Delete
+        async function testDelete() {
+            const id = document.getElementById('deleteIdInput').value;
+            if (!id) {
+                alert('Please enter a contact ID');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to delete this contact?')) {
+                return;
+            }
+
+            const result = await apiCall('DELETE', `/contacts/${id}`);
+            displayOutput('deleteOutput', result.data, result.success);
+
+            if (result.success) {
+                document.getElementById('deleteIdInput').value = '';
+            }
+        }
+
+        // Run Full Test Suite
+        async function runFullTestSuite() {
+            testResults = { passed: 0, failed: 0, tests: [] };
+            const output = document.getElementById('fullTestOutput');
+            output.innerHTML = '<div class="output info">Running full test suite...</div>';
+
+            // Test 1: Create
+            let result = await apiCall('POST', '/contacts', {
+                name: `Suite Test ${Date.now()}`,
+                email: `suite-${Date.now()}@example.com`,
+                phone: '5559999999'
+            });
+            logTest('Create Contact', result.success);
+            let testContactId = result.data.data?._id;
+
+            // Test 2: Get All
+            result = await apiCall('GET', '/contacts');
+            logTest('Get All Contacts', result.success && result.data.data?.length > 0);
+
+            // Test 3: Get Single
+            if (testContactId) {
+                result = await apiCall('GET', `/contacts/${testContactId}`);
+                logTest('Get Single Contact', result.success && result.data.data?._id === testContactId);
+            }
+
+            // Test 4: Update
+            if (testContactId) {
+                result = await apiCall('PUT', `/contacts/${testContactId}`, {
+                    name: 'Suite Test Updated'
+                });
+                logTest('Update Contact', result.success);
+            }
+
+            // Test 5: Delete
+            if (testContactId) {
+                result = await apiCall('DELETE', `/contacts/${testContactId}`);
+                logTest('Delete Contact', result.success);
+            }
+
+            // Update summary
+            document.getElementById('passedCount').textContent = testResults.passed;
+            document.getElementById('failedCount').textContent = testResults.failed;
+            document.getElementById('totalCount').textContent = testResults.passed + testResults.failed;
+
+            let summary = `\n✅ Tests Passed: ${testResults.passed}\n❌ Tests Failed: ${testResults.failed}\n\n`;
+            testResults.tests.forEach(t => {
+                summary += `${t.status ? '✓' : '✗'} ${t.name}\n`;
+            });
+
+            output.className = 'output ' + (testResults.failed === 0 ? 'success' : 'error');
+            output.textContent = summary;
+        }
+
+        function logTest(name, passed) {
+            if (passed) {
+                testResults.passed++;
+                testResults.tests.push({ name, status: true });
+            } else {
+                testResults.failed++;
+                testResults.tests.push({ name, status: false });
+            }
+        }
+    </script>
+</body>
+</html>
